@@ -1,0 +1,483 @@
+{
+  "buckets": [
+    {
+      "id": "bucket-akademik",
+      "name": "bucket-akademik",
+      "description": "Penyimpanan data mahasiswa, nilai, KRS, dan transkrip akademik",
+      "region": "ap-southeast-1 (Jakarta)",
+      "access": "Publik",
+      "createdAt": "2026-12-07T08:30:00.000Z"
+    },
+    {
+      "id": "bucket-dosen",
+      "name": "bucket-dosen",
+      "description": "Penyimpanan data dosen, RPS, dan materi pengajaran",
+      "region": "ap-southeast-1 (Jakarta)",
+      "access": "Publik",
+      "createdAt": "2026-12-07T10:30:00.000Z"
+    },
+    {
+      "id": "bucket-materi",
+      "name": "bucket-materi",
+      "description": "Penyimpanan materi perkuliahan dan modul praktikum",
+      "region": "ap-southeast-1 (Jakarta)",
+      "access": "Publik",
+      "createdAt": "2026-12-07T12:10:00.000Z"
+    },
+    {
+      "id": "bucket-administrasi",
+      "name": "bucket-administrasi",
+      "description": "Dokumen administrasi fakultas, SK, dan jadwal perkuliahan",
+      "region": "ap-southeast-1 (Jakarta)",
+      "access": "Publik",
+      "createdAt": "2026-12-07T15:30:00.000Z"
+    },
+    {
+      "id": "bucket-arsip",
+      "name": "bucket-arsip",
+      "description": "Penyimpanan arsip akademik tahunan dan laporan akreditasi",
+      "region": "ap-southeast-1 (Jakarta)",
+      "access": "Publik",
+      "createdAt": "2026-12-07T20:30:00.000Z"
+    }
+  ],
+  "folders": [
+    {
+      "id": "fld-aka-1",
+      "bucketId": "bucket-akademik",
+      "parentId": null,
+      "name": "Data_Mahasiswa",
+      "createdAt": "2026-12-07T22:10:00.000Z"
+    },
+    {
+      "id": "fld-aka-2",
+      "bucketId": "bucket-akademik",
+      "parentId": null,
+      "name": "Data_Nilai",
+      "createdAt": "2026-12-07T22:20:00.000Z"
+    },
+    {
+      "id": "fld-aka-3",
+      "bucketId": "bucket-akademik",
+      "parentId": null,
+      "name": "Kartu_Rencana_Studi",
+      "createdAt": "2026-12-07T22:30:00.000Z"
+    },
+    {
+      "id": "fld-aka-4",
+      "bucketId": "bucket-akademik",
+      "parentId": null,
+      "name": "Transkrip_Nilai",
+      "createdAt": "2026-12-07T22:40:00.000Z"
+    },
+    {
+      "id": "fld-dos-1",
+      "bucketId": "bucket-dosen",
+      "parentId": null,
+      "name": "Data_Dosen",
+      "createdAt": "2026-12-07T23:50:00.000Z"
+    },
+    {
+      "id": "fld-dos-2",
+      "bucketId": "bucket-dosen",
+      "parentId": null,
+      "name": "RPS",
+      "createdAt": "2026-12-08T00:00:00.000Z"
+    },
+    {
+      "id": "fld-dos-3",
+      "bucketId": "bucket-dosen",
+      "parentId": null,
+      "name": "Materi_Pengajaran",
+      "createdAt": "2026-12-08T00:10:00.000Z"
+    },
+    {
+      "id": "fld-mat-1",
+      "bucketId": "bucket-materi",
+      "parentId": null,
+      "name": "Pertemuan_01_07",
+      "createdAt": "2026-12-08T01:30:00.000Z"
+    },
+    {
+      "id": "fld-mat-2",
+      "bucketId": "bucket-materi",
+      "parentId": null,
+      "name": "Pertemuan_08_14",
+      "createdAt": "2026-12-08T01:40:00.000Z"
+    },
+    {
+      "id": "fld-mat-3",
+      "bucketId": "bucket-materi",
+      "parentId": null,
+      "name": "Modul_Praktikum",
+      "createdAt": "2026-12-08T01:50:00.000Z"
+    },
+    {
+      "id": "fld-adm-1",
+      "bucketId": "bucket-administrasi",
+      "parentId": null,
+      "name": "Surat_Keputusan",
+      "createdAt": "2026-12-08T03:10:00.000Z"
+    },
+    {
+      "id": "fld-adm-2",
+      "bucketId": "bucket-administrasi",
+      "parentId": null,
+      "name": "Jadwal_Kuliah",
+      "createdAt": "2026-12-08T03:20:00.000Z"
+    },
+    {
+      "id": "fld-adm-3",
+      "bucketId": "bucket-administrasi",
+      "parentId": null,
+      "name": "Berita_Acara",
+      "createdAt": "2026-12-08T03:30:00.000Z"
+    },
+    {
+      "id": "fld-ars-1",
+      "bucketId": "bucket-arsip",
+      "parentId": null,
+      "name": "Arsip_2025",
+      "createdAt": "2026-12-08T04:50:00.000Z"
+    },
+    {
+      "id": "fld-ars-2",
+      "bucketId": "bucket-arsip",
+      "parentId": null,
+      "name": "Arsip_2026",
+      "createdAt": "2026-12-08T05:00:00.000Z"
+    },
+    {
+      "id": "fld-ars-3",
+      "bucketId": "bucket-arsip",
+      "parentId": null,
+      "name": "Laporan_Akademik",
+      "createdAt": "2026-12-08T05:10:00.000Z"
+    }
+  ],
+  "files": [
+    {
+      "id": "fil-aka-1",
+      "bucketId": "bucket-akademik",
+      "folderId": "fld-aka-1",
+      "name": "Daftar_Mahasiswa_SI_Semester5.xlsx",
+      "format": "XLSX",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "size": 323,
+      "uploadedAt": "2026-12-09T12:30:00.000Z",
+      "uploadedBy": "Admin Akademik",
+      "diskName": "fil-aka-1_Daftar_Mahasiswa_SI_Semester5.xlsx"
+    },
+    {
+      "id": "fil-aka-2",
+      "bucketId": "bucket-akademik",
+      "folderId": "fld-aka-2",
+      "name": "Rekap_Nilai_Cloud_Computing_2026.pdf",
+      "format": "PDF",
+      "mimeType": "application/pdf",
+      "size": 1021,
+      "uploadedAt": "2026-12-09T16:10:00.000Z",
+      "uploadedBy": "Admin Akademik",
+      "diskName": "fil-aka-2_Rekap_Nilai_Cloud_Computing_2026.pdf"
+    },
+    {
+      "id": "fil-aka-3",
+      "bucketId": "bucket-akademik",
+      "folderId": "fld-aka-3",
+      "name": "KRS_Mahasiswa_Reguler_CK.docx",
+      "format": "DOCX",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "size": 251,
+      "uploadedAt": "2026-12-09T18:30:00.000Z",
+      "uploadedBy": "Bagian Akademik",
+      "diskName": "fil-aka-3_KRS_Mahasiswa_Reguler_CK.docx"
+    },
+    {
+      "id": "fil-aka-4",
+      "bucketId": "bucket-akademik",
+      "folderId": "fld-aka-4",
+      "name": "Transkrip_Nilai_Contoh_2026.pdf",
+      "format": "PDF",
+      "mimeType": "application/pdf",
+      "size": 933,
+      "uploadedAt": "2026-12-09T20:30:00.000Z",
+      "uploadedBy": "Bagian Akademik",
+      "diskName": "fil-aka-4_Transkrip_Nilai_Contoh_2026.pdf"
+    },
+    {
+      "id": "fil-aka-5",
+      "bucketId": "bucket-akademik",
+      "folderId": "fld-aka-1",
+      "name": "Foto_Gedung_Kampus_Utama.jpg",
+      "format": "JPG",
+      "mimeType": "image/jpeg",
+      "size": 1048974,
+      "uploadedAt": "2026-12-09T21:40:00.000Z",
+      "uploadedBy": "Humas Kampus",
+      "diskName": "fil-aka-5_Foto_Gedung_Kampus_Utama.jpg"
+    },
+    {
+      "id": "fil-dos-1",
+      "bucketId": "bucket-dosen",
+      "folderId": "fld-dos-1",
+      "name": "Biodata_Dosen_Sistem_Informasi.pdf",
+      "format": "PDF",
+      "mimeType": "application/pdf",
+      "size": 1004,
+      "uploadedAt": "2026-12-09T22:30:00.000Z",
+      "uploadedBy": "Sekretariat Prodi",
+      "diskName": "fil-dos-1_Biodata_Dosen_Sistem_Informasi.pdf"
+    },
+    {
+      "id": "fil-dos-2",
+      "bucketId": "bucket-dosen",
+      "folderId": "fld-dos-2",
+      "name": "RPS_Cloud_Computing_SI_2026.docx",
+      "format": "DOCX",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "size": 341,
+      "uploadedAt": "2026-12-09T23:30:00.000Z",
+      "uploadedBy": "Subarkah Abdullah",
+      "diskName": "fil-dos-2_RPS_Cloud_Computing_SI_2026.docx"
+    },
+    {
+      "id": "fil-dos-3",
+      "bucketId": "bucket-dosen",
+      "folderId": "fld-dos-3",
+      "name": "Jadwal_Mengajar_Semester_Gasal.xlsx",
+      "format": "XLSX",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "size": 250,
+      "uploadedAt": "2026-12-10T00:30:00.000Z",
+      "uploadedBy": "Sekretariat Prodi",
+      "diskName": "fil-dos-3_Jadwal_Mengajar_Semester_Gasal.xlsx"
+    },
+    {
+      "id": "fil-mat-1",
+      "bucketId": "bucket-materi",
+      "folderId": "fld-mat-1",
+      "name": "Modul_01_Arsitektur_Cloud_Storage.pdf",
+      "format": "PDF",
+      "mimeType": "application/pdf",
+      "size": 1005,
+      "uploadedAt": "2026-12-10T01:30:00.000Z",
+      "uploadedBy": "Tim Pengajar Cloud",
+      "diskName": "fil-mat-1_Modul_01_Arsitektur_Cloud_Storage.pdf"
+    },
+    {
+      "id": "fil-mat-2",
+      "bucketId": "bucket-materi",
+      "folderId": "fld-mat-3",
+      "name": "Panduan_Praktikum_Bucket_Storage.docx",
+      "format": "DOCX",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "size": 343,
+      "uploadedAt": "2026-12-10T02:30:00.000Z",
+      "uploadedBy": "Asisten Lab Cloud",
+      "diskName": "fil-mat-2_Panduan_Praktikum_Bucket_Storage.docx"
+    },
+    {
+      "id": "fil-mat-3",
+      "bucketId": "bucket-materi",
+      "folderId": "fld-mat-2",
+      "name": "Tabel_Perbandingan_Cloud_Provider.xlsx",
+      "format": "XLSX",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "size": 311,
+      "uploadedAt": "2026-12-10T03:30:00.000Z",
+      "uploadedBy": "Tim Pengajar Cloud",
+      "diskName": "fil-mat-3_Tabel_Perbandingan_Cloud_Provider.xlsx"
+    },
+    {
+      "id": "fil-mat-4",
+      "bucketId": "bucket-materi",
+      "folderId": "fld-mat-3",
+      "name": "Foto_Lab_Cloud_Computing.jpg",
+      "format": "JPG",
+      "mimeType": "image/jpeg",
+      "size": 931169,
+      "uploadedAt": "2026-12-10T04:30:00.000Z",
+      "uploadedBy": "Kepala Lab Ilkom",
+      "diskName": "fil-mat-4_Foto_Lab_Cloud_Computing.jpg"
+    },
+    {
+      "id": "fil-adm-1",
+      "bucketId": "bucket-administrasi",
+      "folderId": "fld-adm-1",
+      "name": "SK_Kalender_Akademik_2026_2027.pdf",
+      "format": "PDF",
+      "mimeType": "application/pdf",
+      "size": 972,
+      "uploadedAt": "2026-12-10T05:20:00.000Z",
+      "uploadedBy": "Tata Usaha Fakultas",
+      "diskName": "fil-adm-1_SK_Kalender_Akademik_2026_2027.pdf"
+    },
+    {
+      "id": "fil-adm-2",
+      "bucketId": "bucket-administrasi",
+      "folderId": "fld-adm-2",
+      "name": "Jadwal_Perkuliahan_Fakultas_Ilkom.xlsx",
+      "format": "XLSX",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "size": 260,
+      "uploadedAt": "2026-12-10T06:10:00.000Z",
+      "uploadedBy": "Tata Usaha Fakultas",
+      "diskName": "fil-adm-2_Jadwal_Perkuliahan_Fakultas_Ilkom.xlsx"
+    },
+    {
+      "id": "fil-adm-3",
+      "bucketId": "bucket-administrasi",
+      "folderId": "fld-adm-3",
+      "name": "Berita_Acara_Ujian_Akhir_Semester.docx",
+      "format": "DOCX",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "size": 259,
+      "uploadedAt": "2026-12-10T06:55:00.000Z",
+      "uploadedBy": "Panitia Ujian",
+      "diskName": "fil-adm-3_Berita_Acara_Ujian_Akhir_Semester.docx"
+    },
+    {
+      "id": "fil-ars-1",
+      "bucketId": "bucket-arsip",
+      "folderId": "fld-ars-1",
+      "name": "Laporan_Evaluasi_Pembelajaran_2025.pdf",
+      "format": "PDF",
+      "mimeType": "application/pdf",
+      "size": 978,
+      "uploadedAt": "2026-12-10T07:25:00.000Z",
+      "uploadedBy": "Arsiparis Utama",
+      "diskName": "fil-ars-1_Laporan_Evaluasi_Pembelajaran_2025.pdf"
+    },
+    {
+      "id": "fil-ars-2",
+      "bucketId": "bucket-arsip",
+      "folderId": "fld-ars-2",
+      "name": "Rekap_Kelulusan_Mahasiswa_2026.xlsx",
+      "format": "XLSX",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "size": 217,
+      "uploadedAt": "2026-12-10T07:50:00.000Z",
+      "uploadedBy": "Arsiparis Utama",
+      "diskName": "fil-ars-2_Rekap_Kelulusan_Mahasiswa_2026.xlsx"
+    },
+    {
+      "id": "fil-ars-3",
+      "bucketId": "bucket-arsip",
+      "folderId": "fld-ars-3",
+      "name": "Dokumen_Akreditasi_Prodi_SI.docx",
+      "format": "DOCX",
+      "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "size": 249,
+      "uploadedAt": "2026-12-10T08:12:00.000Z",
+      "uploadedBy": "Tim Akreditasi",
+      "diskName": "fil-ars-3_Dokumen_Akreditasi_Prodi_SI.docx"
+    }
+  ],
+  "activities": [
+    {
+      "id": "act-4b44bfe0",
+      "action": "delete_file",
+      "title": "verify_concurrent_sync.txt dihapus",
+      "detail": "bucket-akademik",
+      "timestamp": "2026-12-12T03:51:49.063Z"
+    },
+    {
+      "id": "act-23f5b0af",
+      "action": "upload",
+      "title": "verify_concurrent_sync.txt diunggah",
+      "detail": "bucket-akademik / Root",
+      "timestamp": "2026-12-12T03:51:48.835Z"
+    },
+    {
+      "id": "act-41954e4a",
+      "action": "delete_bucket",
+      "title": "Bucket bucket-verify-tmp dihapus",
+      "detail": "0 dokumen dibersihkan",
+      "timestamp": "2026-12-12T03:25:23.555Z"
+    },
+    {
+      "id": "act-bcfcab39",
+      "action": "create_bucket",
+      "title": "Bucket bucket-verify-tmp dibuat",
+      "detail": "Penyimpanan dokumen cloud institusi",
+      "timestamp": "2026-12-12T03:25:23.551Z"
+    },
+    {
+      "id": "act-3cd0c9a7",
+      "action": "delete_file",
+      "title": "Folder Verify_Mhs_Tmp dihapus",
+      "detail": "0 dokumen dihapus",
+      "timestamp": "2026-12-12T03:25:23.545Z"
+    },
+    {
+      "id": "act-47202d69",
+      "action": "create_folder",
+      "title": "Folder Verify_Mhs_Tmp dibuat",
+      "detail": "bucket-akademik",
+      "timestamp": "2026-12-12T03:25:23.441Z"
+    },
+    {
+      "id": "act-ba26c9b3",
+      "action": "delete_bucket",
+      "title": "Bucket bucket-uji dihapus",
+      "detail": "1 file dibersihkan",
+      "timestamp": "2026-12-10T09:52:19.002Z"
+    },
+    {
+      "id": "act-150dbaa5",
+      "action": "upload",
+      "title": "Dokumen_Uji.pdf diunggah",
+      "detail": "bucket-uji / Folder_Uji",
+      "timestamp": "2026-12-10T09:52:18.998Z"
+    },
+    {
+      "id": "act-586d3de8",
+      "action": "create_folder",
+      "title": "Folder Folder_Uji dibuat",
+      "detail": "Di dalam bucket-uji",
+      "timestamp": "2026-12-10T09:52:18.990Z"
+    },
+    {
+      "id": "act-2171db97",
+      "action": "create_bucket",
+      "title": "Bucket bucket-uji dibuat",
+      "detail": "Uji coba API",
+      "timestamp": "2026-12-10T09:52:18.964Z"
+    },
+    {
+      "id": "act-1",
+      "action": "upload",
+      "title": "Dokumen_Akreditasi_Prodi_SI.docx diunggah",
+      "detail": "bucket-arsip / Laporan_Akademik",
+      "timestamp": "2026-12-10T08:12:00.000Z"
+    },
+    {
+      "id": "act-2",
+      "action": "upload",
+      "title": "Rekap_Kelulusan_Mahasiswa_2026.xlsx diunggah",
+      "detail": "bucket-arsip / Arsip_2026",
+      "timestamp": "2026-12-10T07:50:00.000Z"
+    },
+    {
+      "id": "act-3",
+      "action": "upload",
+      "title": "Berita_Acara_Ujian_Akhir_Semester.docx diunggah",
+      "detail": "bucket-administrasi / Berita_Acara",
+      "timestamp": "2026-12-10T06:55:00.000Z"
+    },
+    {
+      "id": "act-4",
+      "action": "upload",
+      "title": "Foto_Lab_Cloud_Computing.jpg diunggah",
+      "detail": "bucket-materi / Modul_Praktikum",
+      "timestamp": "2026-12-10T04:30:00.000Z"
+    }
+  ],
+  "deletedIds": {
+    "buckets": [],
+    "folders": [],
+    "files": [
+      "fil-42070aff"
+    ]
+  }
+}

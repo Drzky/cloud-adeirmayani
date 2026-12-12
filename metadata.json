@@ -1,0 +1,6 @@
+{
+  "name": "Cloud Bucket Storage",
+  "description": "Sistem penyimpanan data akademik berbasis cloud untuk mengelola bucket, struktur folder, unggah file, dan pencarian dokumen.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

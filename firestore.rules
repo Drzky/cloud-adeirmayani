@@ -1,0 +1,280 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidBucketId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 64 && id.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'irmayaniade015@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner() {
+      return isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    function isBucketOwner(bucketId) {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/buckets/$(bucketId)).data.ownerId == request.auth.uid;
+    }
+
+    function isBucketPublic(bucketId) {
+      return get(/databases/$(database)/documents/buckets/$(bucketId)).data.access == 'Publik';
+    }
+
+    // Entity validators (no existing()/diff() calls inside validators)
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'role', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        data.role in ['member', 'admin'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBucket(data, bucketId) {
+      return data.keys().hasAll(['id', 'name', 'description', 'region', 'access', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'description', 'region', 'access', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.id == bucketId &&
+        isValidBucketId(data.id) &&
+        data.name == bucketId &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 240 &&
+        data.region is string && data.region.size() >= 3 && data.region.size() <= 64 &&
+        data.access in ['Publik', 'Institusi'] &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFolder(data, bucketId, folderId) {
+      return data.keys().hasAll(['id', 'bucketId', 'parentId', 'name', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'bucketId', 'parentId', 'name', 'ownerId', 'createdAt', 'updatedAt']) &&
+        data.id == folderId &&
+        isValidId(data.id) &&
+        data.bucketId == bucketId &&
+        (data.parentId == null || isValidId(data.parentId)) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStoredFile(data, bucketId, fileId) {
+      return data.keys().hasAll([
+          'id', 'bucketId', 'folderId', 'name', 'format', 'mimeType',
+          'size', 'uploadedBy', 'diskName', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'bucketId', 'folderId', 'name', 'format', 'mimeType',
+          'size', 'uploadedBy', 'diskName', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == fileId &&
+        isValidId(data.id) &&
+        data.bucketId == bucketId &&
+        (data.folderId == null || isValidId(data.folderId)) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 180 &&
+        data.format in ['PDF', 'DOCX', 'XLSX', 'JPG', 'OTHER'] &&
+        data.mimeType is string && data.mimeType.size() >= 3 && data.mimeType.size() <= 128 &&
+        data.size is number && data.size >= 0 && data.size <= 52428800 &&
+        data.uploadedBy is string && data.uploadedBy.size() >= 1 && data.uploadedBy.size() <= 120 &&
+        data.diskName is string && data.diskName.size() >= 1 && data.diskName.size() <= 220 &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidActivity(data, activityId) {
+      return data.keys().hasAll(['id', 'action', 'title', 'detail', 'visibility', 'ownerId', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'action', 'title', 'detail', 'visibility', 'ownerId', 'createdAt']) &&
+        data.id == activityId &&
+        isValidId(data.id) &&
+        data.action in ['upload', 'create_bucket', 'delete_bucket', 'create_folder', 'delete_file'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 180 &&
+        data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 240 &&
+        data.visibility in ['public', 'private'] &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp;
+    }
+
+    // Admin registry (read-only by self/admin)
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // User profiles (PII / account isolation; signed-in non-anonymous accounts)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() &&
+        request.auth.token.firebase.sign_in_provider != 'anonymous' &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().role == 'member' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        request.auth.token.firebase.sign_in_provider != 'anonymous' &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Buckets collection (Publik buckets support shared collaboration across signed-in portal users)
+    match /buckets/{bucketId} {
+      allow get: if isValidBucketId(bucketId) && (existing().access == 'Publik' || isOwner() || isAdmin() || (isSignedIn() && existing().access == 'Institusi'));
+      allow list: if existing().access == 'Publik' || (isSignedIn() && (existing().access == 'Institusi' || existing().ownerId == request.auth.uid || isAdmin()));
+      allow create: if isSignedIn() &&
+        isValidBucketId(bucketId) &&
+        isValidBucket(incoming(), bucketId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().access == 'Publik' || request.auth.token.firebase.sign_in_provider != 'anonymous');
+      allow update: if isSignedIn() &&
+        isValidBucketId(bucketId) &&
+        isValidBucket(incoming(), bucketId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner() &&
+            (incoming().access == 'Publik' || request.auth.token.firebase.sign_in_provider != 'anonymous') &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['description', 'access', 'updatedAt'])
+          )
+        );
+      allow delete: if isSignedIn() &&
+        isValidBucketId(bucketId) &&
+        (isAdmin() || isOwner() || existing().access == 'Publik');
+
+      // Folders subcollection (Master Gate on parent bucket)
+      match /folders/{folderId} {
+        allow get: if isValidBucketId(bucketId) && isValidId(folderId) && (isBucketPublic(bucketId) || isBucketOwner(bucketId) || isAdmin());
+        allow list: if isValidBucketId(bucketId) && (isBucketPublic(bucketId) || isBucketOwner(bucketId) || isAdmin());
+        allow create: if isSignedIn() &&
+          isValidBucketId(bucketId) &&
+          isValidId(folderId) &&
+          isValidFolder(incoming(), bucketId, folderId) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/buckets/$(bucketId)) &&
+          (isAdmin() || isBucketOwner(bucketId) || isBucketPublic(bucketId)) &&
+          (incoming().parentId == null || exists(/databases/$(database)/documents/buckets/$(bucketId)/folders/$(incoming().parentId)));
+        allow update: if isSignedIn() &&
+          isValidBucketId(bucketId) &&
+          isValidId(folderId) &&
+          isValidFolder(incoming(), bucketId, folderId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            isAdmin() ||
+            (
+              (isBucketOwner(bucketId) || isBucketPublic(bucketId)) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt'])
+            )
+          );
+        allow delete: if isSignedIn() &&
+          isValidBucketId(bucketId) &&
+          isValidId(folderId) &&
+          (isAdmin() || isBucketOwner(bucketId) || isOwner() || isBucketPublic(bucketId));
+      }
+
+      // Files subcollection (Master Gate on parent bucket)
+      match /files/{fileId} {
+        allow get: if isValidBucketId(bucketId) && isValidId(fileId) && (isBucketPublic(bucketId) || isBucketOwner(bucketId) || isAdmin());
+        allow list: if isValidBucketId(bucketId) && (isBucketPublic(bucketId) || isBucketOwner(bucketId) || isAdmin());
+        allow create: if isSignedIn() &&
+          isValidBucketId(bucketId) &&
+          isValidId(fileId) &&
+          isValidStoredFile(incoming(), bucketId, fileId) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/buckets/$(bucketId)) &&
+          (isAdmin() || isBucketOwner(bucketId) || isBucketPublic(bucketId)) &&
+          (incoming().folderId == null || exists(/databases/$(database)/documents/buckets/$(bucketId)/folders/$(incoming().folderId)));
+        allow update: if isSignedIn() &&
+          isValidBucketId(bucketId) &&
+          isValidId(fileId) &&
+          isValidStoredFile(incoming(), bucketId, fileId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (incoming().folderId == null || exists(/databases/$(database)/documents/buckets/$(bucketId)/folders/$(incoming().folderId))) &&
+          (
+            isAdmin() ||
+            (
+              (isBucketOwner(bucketId) || isBucketPublic(bucketId)) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['name', 'folderId', 'updatedAt'])
+            )
+          );
+        allow delete: if isSignedIn() &&
+          isValidBucketId(bucketId) &&
+          isValidId(fileId) &&
+          (isAdmin() || isBucketOwner(bucketId) || isOwner() || isBucketPublic(bucketId));
+      }
+    }
+
+    // Activity feed
+    match /activities/{activityId} {
+      allow get: if isValidId(activityId) && (existing().visibility == 'public' || isOwner() || isAdmin());
+      allow list: if existing().visibility == 'public' || (isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin()));
+      allow create: if isSignedIn() &&
+        isValidId(activityId) &&
+        isValidActivity(incoming(), activityId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        (incoming().visibility == 'public' || isVerifiedUser());
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(activityId) && (isOwner() || isAdmin());
+    }
+  }
+}

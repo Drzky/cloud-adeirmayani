@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNPAM Storage • Cloud Bucket Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-base: #05090f;
+      --glass-panel: rgba(14, 22, 34, 0.68);
+      --glass-card: rgba(20, 31, 48, 0.76);
+      --glass-card-hover: rgba(28, 43, 66, 0.9);
+      --border-glass: rgba(255, 255, 255, 0.08);
+      --border-highlight: rgba(255, 255, 255, 0.16);
+      --border-emerald: rgba(16, 185, 129, 0.38);
+      --emerald: #10b981;
+      --emerald-light: #34d399;
+      --emerald-dark: #059669;
+      --emerald-glow: rgba(16, 185, 129, 0.28);
+      --cyan: #38bdf8;
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 82% 14%, rgba(16, 185, 129, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 12% 85%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.24);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(52, 211, 153, 0.45);
+    }
+
+    .campus-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #facc15, #ca8a04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid rgba(250, 204, 21, 0.5);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.25);
+      color: #090e14;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .campus-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.14);
+      display: block;
+    }
+
+    /* ================= 1. HALAMAN LOGIN ================= */
+    .login-wrapper {
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      gap: 54px;
+      position: relative;
+    }
+    .login-wrapper.hidden,
+    .dashboard-wrapper.hidden {
+      display: none !important;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 445px;
+      background: var(--glass-panel);
+      -webkit-backdrop-filter: blur(24px);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--border-glass);
+      border-top: 1px solid var(--border-highlight);
+      border-radius: 26px;
+      padding: 34px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.68), 0 0 45px rgba(16, 185, 129, 0.08);
+      z-index: 2;
+    }
+
+    .campus-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-glass);
+      margin-bottom: 22px;
+    }
+    .campus-meta h4 {
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      color: #e2e8f0;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+    .campus-meta p {
+      font-size: 11px;
+      color: var(--emerald-light);
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--emerald-light);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      margin-top: 6px;
+    }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .login-title {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 5px;
+    }
+    .login-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(6, 10, 16, 0.75);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border-glass);
+      margin-bottom: 20px;
+    }
+    .role-tab {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .role-tab.active {
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      color: #ffffff;
+      box-shadow: 0 6px 18px var(--emerald-glow);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+    .input-wrap {
+      position: relative;
+    }
+    .form-control {
+      width: 100%;
+      padding: 12px 15px;
+      background: rgba(7, 12, 20, 0.8);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-size: 13.5px;
+      transition: 0.2s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+    .toggle-pass {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .form-row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .form-row-between label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .hint-cred {
+      color: var(--cyan);
+      font-size: 11.5px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px var(--emerald-glow);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px rgba(16, 185, 129, 0.42);
+    }
+
+    .login-footer {
+      margin-top: 22px;
+      padding-top: 15px;
+      border-top: 1px solid var(--border-glass);
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.55;
+    }
+    .login-footer strong {
+      color: var(--text-muted);
+    }
+
+    .login-visual {
+      flex: 1;
+      max-width: 630px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-visual svg {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 24px 55px rgba(16, 185, 129, 0.18));
+    }
+
+    /* ================= 2. FLOATING GLASS DASHBOARD ================= */
+    .dashboard-wrapper {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 14px 18px 20px;
+      gap: 16px;
+      max-width: 1640px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      height: 66px;
+      background: var(--glass-panel);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glass);
+      border-top: 1px solid var(--border-highlight);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: sticky;
+      top: 14px;
+      z-index: 30;
+      gap: 12px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .menu-toggle {
+      display: none;
+      background: var(--glass-card);
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      padding: 8px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-title h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .brand-title span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .top-bucket-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(6, 10, 16, 0.72);
+      padding: 5px;
+      border-radius: 13px;
+      border: 1px solid var(--border-glass);
+      overflow-x: auto;
+      flex: 1;
+      min-width: 0;
+    }
+    .top-pill {
+      padding: 6px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: 0.18s;
+      flex-shrink: 0;
+    }
+    .top-pill:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .top-pill.active {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--emerald-light);
+      font-weight: 700;
+      border-color: rgba(16, 185, 129, 0.35);
+      box-shadow: 0 2px 12px rgba(16, 185, 129, 0.18);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .clock-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: rgba(6, 10, 16, 0.55);
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-glass);
+    }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass-card);
+      border: 1px solid var(--border-glass);
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .role-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--emerald-light);
+      letter-spacing: 0.3px;
+    }
+    .role-badge.mhs {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--cyan);
+    }
+    .btn-logout {
+      background: var(--danger-bg);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      padding: 7px 13px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 256px 1fr 280px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .sidebar {
+      background: var(--glass-panel);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glass);
+      border-top: 1px solid var(--border-highlight);
+      border-radius: 22px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: calc(100vh - 116px);
+      position: sticky;
+      top: 96px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+    }
+    .btn-new-bucket {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 22px var(--emerald-glow);
+      transition: 0.18s;
+    }
+    .btn-new-bucket:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.42);
+    }
+    .btn-new-bucket:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sidebar-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+      padding-left: 10px;
+    }
+    .bucket-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      max-height: 54vh;
+    }
+    .bucket-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border: 1px solid transparent;
+    }
+    .bucket-nav-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+    }
+    .bucket-nav-item.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.07));
+      color: var(--emerald-light);
+      border-color: var(--border-emerald);
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.12);
+    }
+    .count-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: rgba(6, 10, 16, 0.75);
+      padding: 2px 8px;
+      border-radius: 99px;
+      color: var(--text-muted);
+    }
+    .bucket-nav-item.active .count-tag {
+      background: var(--emerald);
+      color: #042f1e;
+      font-weight: 800;
+    }
+
+    .sidebar-bottom {
+      background: rgba(6, 10, 16, 0.55);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .sidebar-bottom strong {
+      color: var(--emerald-light);
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .main-header-card {
+      background: var(--glass-panel);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glass);
+      border-top: 1px solid var(--border-highlight);
+      border-radius: 22px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .main-title-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-wrap: wrap;
+    }
+    .main-title-row h2 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .breadcrumb {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .breadcrumb span {
+      cursor: pointer;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    .breadcrumb span:hover {
+      text-decoration: underline;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-glass);
+      background: rgba(6, 10, 16, 0.78);
+      color: var(--text-main);
+      font-size: 13px;
+      width: 215px;
+      transition: 0.2s;
+    }
+    .search-box:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+    }
+
+    .btn-action {
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-glass);
+      background: var(--glass-card);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn-action:hover:not(:disabled) {
+      background: var(--glass-card-hover);
+      border-color: var(--border-highlight);
+      transform: translateY(-1px);
+    }
+    .btn-action.primary {
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 6px 18px var(--emerald-glow);
+    }
+    .btn-action.danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.28);
+      background: var(--danger-bg);
+    }
+    .btn-action:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 3D Dynamic Infrastructure Card */
+    .infra-card {
+      background: linear-gradient(160deg, rgba(16, 27, 42, 0.85), rgba(8, 13, 22, 0.92));
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-emerald);
+      border-radius: 22px;
+      padding: 18px 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .infra-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .infra-header h3 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--emerald-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .infra-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .server-node-svg {
+      cursor: pointer;
+      transition: filter 0.22s ease;
+    }
+    .server-node-svg:hover {
+      filter: brightness(1.25) drop-shadow(0 0 12px rgba(52, 211, 153, 0.55));
+    }
+
+    .infra-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .metric-mini {
+      background: rgba(6, 10, 16, 0.62);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 11px 14px;
+    }
+    .metric-mini span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .metric-mini strong {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Folder Cards Grid */
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .folder-card {
+      background: var(--glass-panel);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      border-top: 1px solid var(--border-highlight);
+      border-radius: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+    .folder-card:hover {
+      border-color: var(--border-emerald);
+      background: var(--glass-card-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.14);
+    }
+    .folder-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--emerald-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .folder-info {
+      overflow: hidden;
+    }
+    .folder-info h4 {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .folder-info span {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed rgba(52, 211, 153, 0.42);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.06), rgba(56, 189, 248, 0.04));
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .dropzone:hover,
+    .dropzone.dragover {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--emerald-light);
+      color: #ecfdf5;
+      transform: scale(1.005);
+    }
+
+    /* File Table Card */
+    .files-panel {
+      background: var(--glass-panel);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glass);
+      border-top: 1px solid var(--border-highlight);
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .files-panel h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .file-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid transparent;
+      gap: 10px;
+      flex-wrap: wrap;
+      transition: 0.16s;
+    }
+    .file-row:last-child {
+      margin-bottom: 0;
+    }
+    .file-row:hover {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: var(--border-glass);
+    }
+    .file-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .ext-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+    .ext-badge.pdf {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+    .ext-badge.xlsx {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-light);
+    }
+    .ext-badge.docx {
+      background: rgba(59, 130, 246, 0.18);
+      color: #60a5fa;
+    }
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .file-size-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+    .text-btn {
+      background: none;
+      border: none;
+      color: var(--emerald-light);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .text-btn.del {
+      color: #f87171;
+    }
+    .text-btn:hover {
+      text-decoration: underline;
+    }
+    .empty-msg {
+      text-align: center;
+      padding: 30px 12px;
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+
+    /* Right Floating Inspector Panel */
+    .right-panel {
+      background: var(--glass-panel);
+      -webkit-backdrop-filter: blur(22px);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-glass);
+      border-top: 1px solid var(--border-highlight);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 96px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+    }
+    .info-card {
+      background: rgba(6, 10, 16, 0.55);
+      border: 1px solid var(--border-glass);
+      border-radius: 15px;
+      padding: 13px 14px;
+    }
+    .info-card h5 {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .info-big {
+      font-size: 19px;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 9px;
+    }
+    .bar-track {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--emerald), var(--emerald-light));
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+    .bar-fill.cyan {
+      background: linear-gradient(90deg, #0284c7, var(--cyan));
+    }
+
+    .prop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12px;
+    }
+    .prop-item {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+    .prop-item strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .tag-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-glass);
+      color: var(--text-muted);
+    }
+
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 165px;
+      overflow-y: auto;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .activity-item {
+      padding-left: 10px;
+      border-left: 2px solid var(--emerald);
+      line-height: 1.4;
+    }
+
+    /* Custom Glass Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.76);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      background: rgba(15, 23, 36, 0.94);
+      border: 1px solid var(--border-highlight);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 430px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .modal-box h3 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .modal-box p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 15px;
+    }
+    .q-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--emerald-light);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .q-chip:hover {
+      background: rgba(16, 185, 129, 0.28);
+      transform: translateY(-1px);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 18px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: rgba(12, 20, 32, 0.95);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--emerald);
+      color: #ecfdf5;
+      padding: 12px 18px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s;
+      z-index: 90;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1160px) {
+      .workspace-grid {
+        grid-template-columns: 235px 1fr;
+      }
+      .right-panel {
+        display: none;
+      }
+    }
+    @media (max-width: 860px) {
+      .login-visual {
+        display: none;
+      }
+      .menu-toggle {
+        display: inline-block;
+      }
+      .top-bucket-pills,
+      .clock-box {
+        display: none;
+      }
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: fixed;
+        left: -280px;
+        top: 88px;
+        bottom: 14px;
+        width: 255px;
+        min-height: auto;
+        z-index: 40;
+        transition: left 0.25s ease;
+      }
+      .sidebar.open {
+        left: 16px;
+      }
+      .search-box {
+        width: 100%;
+      }
+      .infra-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. HALAMAN LOGIN ==================== -->
+  <section class="login-wrapper" id="loginView">
+    <div class="login-card">
+      <div class="campus-header">
+        <div class="campus-logo">
+          <img src="UNPAM.jpg" alt="UNPAM" onerror="if(this.src.endsWith('UNPAM.jpg')){this.src='UNPAM.png';}else{this.remove();this.parentElement.textContent='UNPAM';}" />
+        </div>
+        <div class="campus-meta">
+          <h4>YAYASAN SASMITA JAYA | UNIVERSITAS PAMULANG<br />FAKULTAS ILMU KOMPUTER • SISTEM INFORMASI S-1</h4>
+          <p>UAS Cloud Computing • Semester Gasal 2026/2027</p>
+          <span class="status-pill"><span class="dot-live"></span> Supabase Cloud • Connected</span>
+        </div>
+      </div>
+
+      <h2 class="login-title">Bucket Storage Portal</h2>
+      <p class="login-sub">Sistem Manajemen Penyimpanan Data Akademik Berbasis Cloud</p>
+
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="tabAdmin" onclick="switchLoginRole('admin')">Admin / Dosen</button>
+        <button type="button" class="role-tab" id="tabMhs" onclick="switchLoginRole('mahasiswa')">Mahasiswa</button>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label id="emailLabel">Email / Username Admin atau Dosen</label>
+          <input type="text" id="loginEmail" class="form-control" value="admin.cloud@unpam.ac.id" required />
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <input type="password" id="loginPassword" class="form-control" value="unpam2026" required />
+            <button type="button" class="toggle-pass" onclick="togglePassword()">Lihat</button>
+          </div>
+        </div>
+
+        <div class="form-row-between">
+          <label><input type="checkbox" id="rememberMe" checked /> Ingat Saya</label>
+          <span class="hint-cred" id="credHint">Pass: unpam2026</span>
+        </div>
+
+        <button type="submit" class="btn-login">MASUK KE DASHBOARD</button>
+      </form>
+
+      <div class="login-footer">
+        Dosen Pengampu: <strong>Subarkah Abdullah, S.Kom., M.Kom.</strong><br />
+        Secured via Supabase Storage API • Akses Publik Terpantau
+      </div>
+    </div>
+
+    <!-- Ilustrasi 3D Server Isometric Berlapis -->
+    <div class="login-visual">
+      <svg viewBox="0 0 640 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="glowCenter" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="rackDarkTop" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#273549" />
+            <stop offset="100%" stop-color="#131c2b" />
+          </linearGradient>
+          <linearGradient id="rackEmeraldTop" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#34d399" />
+            <stop offset="100%" stop-color="#059669" />
+          </linearGradient>
+        </defs>
+
+        <ellipse cx="320" cy="255" rx="250" ry="155" fill="url(#glowCenter)" />
+        <polygon points="320,100 570,245 320,390 70,245" fill="rgba(15,23,36,0.45)" stroke="rgba(52,211,153,0.22)" stroke-width="1.2" />
+
+        <path d="M175 185 L320 255 L465 185" stroke="#10b981" stroke-width="2.2" stroke-dasharray="6 5" opacity="0.8" />
+        <path d="M185 315 L320 255 L455 315" stroke="#38bdf8" stroke-width="2" opacity="0.7" />
+        <path d="M320 125 L320 375" stroke="#10b981" stroke-width="1.6" opacity="0.55" />
+
+        <!-- Central Core Hub -->
+        <g transform="translate(260, 195)">
+          <polygon points="60,18 120,48 60,78 0,48" fill="#064e3b" stroke="#34d399" stroke-width="1" />
+          <polygon points="0,48 60,78 60,106 0,76" fill="#043f30" />
+          <polygon points="120,48 60,78 60,106 120,76" fill="#022c22" />
+          <polygon points="60,0 120,30 60,60 0,30" fill="url(#rackEmeraldTop)" stroke="#a7f3d0" stroke-width="1.5" />
+          <polygon points="0,30 60,60 60,82 0,52" fill="#059669" />
+          <polygon points="120,30 60,60 60,82 120,52" fill="#047857" />
+          <circle cx="22" cy="52" r="2.5" fill="#a7f3d0" />
+          <circle cx="32" cy="57" r="2.5" fill="#38bdf8" />
+          <rect x="6" y="-32" width="108" height="24" rx="7" fill="rgba(9,14,22,0.9)" stroke="#10b981" />
+          <text x="60" y="-16" fill="#ecfdf5" font-size="10.5" font-weight="700" text-anchor="middle">Supabase Cloud Hub</text>
+        </g>
+
+        <!-- Bucket Akademik Node -->
+        <g transform="translate(115, 125)">
+          <polygon points="55,16 110,43 55,70 0,43" fill="#065f46" stroke="#34d399" />
+          <polygon points="0,43 55,70 55,98 0,71" fill="#044e3a" />
+          <polygon points="110,43 55,70 55,98 110,71" fill="#022c22" />
+          <polygon points="55,0 110,27 55,54 0,27" fill="url(#rackEmeraldTop)" stroke="#a7f3d0" stroke-width="1.5" />
+          <polygon points="0,27 55,54 55,74 0,47" fill="#059669" />
+          <polygon points="110,27 55,54 55,74 110,47" fill="#047857" />
+          <rect x="-10" y="-34" width="130" height="25" rx="7" fill="rgba(6,78,59,0.92)" stroke="#34d399" />
+          <text x="55" y="-18" fill="#ecfdf5" font-size="11" font-weight="700" text-anchor="middle">bucket-akademik</text>
+        </g>
+
+        <!-- Bucket Dosen Node -->
+        <g transform="translate(415, 125)">
+          <polygon points="55,16 110,43 55,70 0,43" fill="#0f172a" stroke="#38bdf8" />
+          <polygon points="0,43 55,70 55,95 0,68" fill="#090f1a" />
+          <polygon points="110,43 55,70 55,95 110,68" fill="#131e30" />
+          <polygon points="55,0 110,27 55,54 0,27" fill="url(#rackDarkTop)" stroke="#38bdf8" stroke-width="1.3" />
+          <polygon points="0,27 55,54 55,72 0,45" fill="#0f172a" />
+          <polygon points="110,27 55,54 55,72 110,45" fill="#1e293b" />
+          <circle cx="20" cy="46" r="2.2" fill="#38bdf8" />
+          <rect x="0" y="-30" width="110" height="23" rx="7" fill="rgba(9,14,22,0.9)" stroke="#38bdf8" />
+          <text x="55" y="-15" fill="#bae6fd" font-size="10.5" font-weight="600" text-anchor="middle">bucket-dosen</text>
+        </g>
+
+        <!-- Bucket Materi Node -->
+        <g transform="translate(125, 275)">
+          <polygon points="55,16 110,43 55,70 0,43" fill="#0f172a" stroke="#38bdf8" />
+          <polygon points="0,43 55,70 55,95 0,68" fill="#090f1a" />
+          <polygon points="110,43 55,70 55,95 110,68" fill="#131e30" />
+          <polygon points="55,0 110,27 55,54 0,27" fill="url(#rackDarkTop)" stroke="#38bdf8" stroke-width="1.3" />
+          <polygon points="0,27 55,54 55,72 0,45" fill="#0f172a" />
+          <polygon points="110,27 55,54 55,72 110,45" fill="#1e293b" />
+          <circle cx="20" cy="46" r="2.2" fill="#38bdf8" />
+          <rect x="0" y="-30" width="110" height="23" rx="7" fill="rgba(9,14,22,0.9)" stroke="#38bdf8" />
+          <text x="55" y="-15" fill="#bae6fd" font-size="10.5" font-weight="600" text-anchor="middle">bucket-materi</text>
+        </g>
+
+        <!-- Bucket Administrasi & Arsip Node -->
+        <g transform="translate(405, 275)">
+          <polygon points="55,16 110,43 55,70 0,43" fill="#0f172a" stroke="#10b981" />
+          <polygon points="0,43 55,70 55,95 0,68" fill="#090f1a" />
+          <polygon points="110,43 55,70 55,95 110,68" fill="#131e30" />
+          <polygon points="55,0 110,27 55,54 0,27" fill="url(#rackDarkTop)" stroke="#10b981" stroke-width="1.3" />
+          <polygon points="0,27 55,54 55,72 0,45" fill="#0f172a" />
+          <polygon points="110,27 55,54 55,72 110,45" fill="#1e293b" />
+          <circle cx="20" cy="46" r="2.2" fill="#34d399" />
+          <rect x="-12" y="-30" width="134" height="23" rx="7" fill="rgba(9,14,22,0.9)" stroke="#10b981" />
+          <text x="55" y="-15" fill="#6ee7b7" font-size="10.5" font-weight="600" text-anchor="middle">administrasi &amp; arsip</text>
+        </g>
+
+        <text x="475" y="72" fill="#34d399" font-size="15" font-weight="800" transform="rotate(14 475 72)">UAS Cloud Computing</text>
+        <text x="492" y="92" fill="#94a3b8" font-size="12.5" font-weight="600" transform="rotate(14 492 92)">2026 / 2027</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ==================== 2. HALAMAN DASHBOARD ==================== -->
+  <section class="dashboard-wrapper hidden" id="dashboardView">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleMobileSidebar()">☰</button>
+        <div class="brand-title">
+          <div class="campus-logo" style="width:40px;height:40px;">
+            <img src="UNPAM.jpg" alt="UNPAM" onerror="if(this.src.endsWith('UNPAM.jpg')){this.src='UNPAM.png';}else{this.remove();this.parentElement.textContent='UNPAM';}" />
+          </div>
+          <div>
+            <h1>UNPAM Storage • Cloud Bucket</h1>
+            <span>UAS Cloud Computing • Sistem Informasi S-1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-bucket-pills" id="topBucketPills"></div>
+
+      <div class="topbar-right">
+        <div class="clock-box" id="liveClock">--:--</div>
+        <div class="user-chip">
+          <span id="userDisplayName">Admin</span>
+          <span class="role-badge" id="userRoleBadge">ADMIN</span>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()">Keluar</button>
+      </div>
+    </header>
+
+    <div class="workspace-grid">
+      <!-- Left Floating Sidebar -->
+      <aside class="sidebar" id="sidebarDrawer">
+        <div>
+          <button class="btn-new-bucket" id="btnCreateBucket" onclick="openBucketModal()">+ Buat bucket</button>
+          <div class="sidebar-label">Daftar Buckets</div>
+          <div class="bucket-nav" id="sidebarBucketList"></div>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div>Kapasitas Cloud Terpakai</div>
+          <strong id="totalUsageText">0 B di 0 bucket</strong>
+        </div>
+      </aside>
+
+      <!-- Center Main Workspace -->
+      <main class="main-area">
+        <div class="main-header-card">
+          <div>
+            <div class="main-title-row">
+              <h2 id="activeBucketTitle">Memuat bucket...</h2>
+              <span class="status-pill"><span class="dot-live"></span> Supabase Online</span>
+            </div>
+            <div class="breadcrumb" id="breadcrumbBar"></div>
+          </div>
+
+          <div class="toolbar">
+            <input type="text" id="searchInput" class="search-box" placeholder="Cari nama file atau folder..." oninput="handleSearch()" />
+            <button class="btn-action" onclick="openFolderModal()">+ Folder baru</button>
+            <button class="btn-action primary" onclick="document.getElementById('fileInput').click()">Unggah file</button>
+            <button class="btn-action danger" id="btnDeleteBucket" onclick="confirmDeleteBucket()">Hapus bucket</button>
+            <input type="file" id="fileInput" multiple accept=".pdf,.docx,.xlsx,.jpg,.jpeg" style="display:none" onchange="handleFileInput(event)" />
+          </div>
+        </div>
+
+        <!-- 3D Dynamic Multi-Tier Server Room Visualizer -->
+        <div class="infra-card">
+          <div class="infra-header">
+            <h3>
+              <span class="dot-live"></span>
+              Virtual Cloud Bucket Infrastructure (Supabase 3D Server Cluster)
+            </h3>
+            <span class="infra-sub" id="clusterInfoText">Rak server menyesuaikan bucket aktif secara real-time</span>
+          </div>
+
+          <svg id="dynamicClusterSvg" viewBox="0 0 840 185" width="100%" height="158" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+
+          <div class="infra-metrics">
+            <div class="metric-mini"><span>Bucket Aktif</span><strong id="metricBucketName">-</strong></div>
+            <div class="metric-mini"><span>Total Objek (Bucket Ini)</span><strong id="metricBucketCount">0 File</strong></div>
+            <div class="metric-mini"><span>Status Storage Node</span><strong style="color:#34d399">100% Operational</strong></div>
+          </div>
+        </div>
+
+        <!-- Folder Grid -->
+        <div id="folderSection">
+          <div class="folder-grid" id="folderGrid"></div>
+        </div>
+
+        <!-- Drag & Drop Zone -->
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+          Seret file ke sini untuk mengunggah ke <strong id="dropTargetText">-</strong><br />
+          <span style="font-size:11.5px;color:var(--text-dim)">Mendukung format: PDF, DOCX, XLSX, JPG</span>
+        </div>
+
+        <!-- File List -->
+        <div class="files-panel">
+          <h4 id="filesHeaderTitle">Daftar Dokumen &amp; File</h4>
+          <div id="fileListContainer">
+            <div class="empty-msg">Folder ini kosong. Unggah file atau buat folder baru.</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Floating Inspector Panel -->
+      <aside class="right-panel">
+        <div class="info-card">
+          <h5>Dokumen (PDF / DOCX / XLSX)</h5>
+          <div class="info-big" id="infoDocSize">0 B</div>
+          <div class="bar-track"><div class="bar-fill" id="barDoc" style="width:0%"></div></div>
+        </div>
+
+        <div class="info-card">
+          <h5>Gambar (JPG / JPEG)</h5>
+          <div class="info-big" id="infoImgSize">0 B</div>
+          <div class="bar-track"><div class="bar-fill cyan" id="barImg" style="width:0%"></div></div>
+        </div>
+
+        <div class="info-card">
+          <h5>Properties Bucket</h5>
+          <div class="prop-list">
+            <div class="prop-item"><span>Nama Bucket</span><strong id="propName">-</strong></div>
+            <div class="prop-item"><span>Ukuran Total</span><strong id="propSize">0 B</strong></div>
+            <div class="prop-item"><span>Jumlah File</span><strong id="propFiles">0</strong></div>
+            <div class="prop-item"><span>Cloud Server</span><strong style="color:#34d399">Supabase</strong></div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h5>Tags Akademik</h5>
+          <div class="tag-wrap">
+            <span class="tag-chip">Akademik</span>
+            <span class="tag-chip">UNPAM</span>
+            <span class="tag-chip">UAS Cloud</span>
+            <span class="tag-chip">Supabase</span>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h5>Log Aktivitas</h5>
+          <div class="activity-list" id="activityLog">
+            <div class="activity-item">Terhubung ke Supabase Storage</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL BUAT BUCKET ==================== -->
+  <div class="modal-backdrop" id="bucketModal">
+    <div class="modal-box">
+      <h3>Buat Bucket Baru</h3>
+      <p>Pilih nama wajib UAS di bawah atau ketik nama bucket baru:</p>
+      <div class="quick-chips">
+        <span class="q-chip" onclick="setModalInput('bucketNameInput','bucket-akademik')">bucket-akademik</span>
+        <span class="q-chip" onclick="setModalInput('bucketNameInput','bucket-dosen')">bucket-dosen</span>
+        <span class="q-chip" onclick="setModalInput('bucketNameInput','bucket-materi')">bucket-materi</span>
+        <span class="q-chip" onclick="setModalInput('bucketNameInput','bucket-administrasi')">bucket-administrasi</span>
+        <span class="q-chip" onclick="setModalInput('bucketNameInput','bucket-arsip')">bucket-arsip</span>
+      </div>
+      <input type="text" id="bucketNameInput" class="form-control" placeholder="Contoh: bucket-akademik" />
+      <div class="modal-actions">
+        <button class="btn-action" onclick="closeModal('bucketModal')">Batal</button>
+        <button class="btn-action primary" onclick="submitCreateBucket()">Simpan Bucket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL BUAT FOLDER ==================== -->
+  <div class="modal-backdrop" id="folderModal">
+    <div class="modal-box">
+      <h3>Buat Folder Baru</h3>
+      <p>Saran struktur folder sesuai ketentuan soal:</p>
+      <div class="quick-chips" id="folderSuggestions"></div>
+      <input type="text" id="folderNameInput" class="form-control" placeholder="Contoh: Data_Mahasiswa" />
+      <div class="modal-actions">
+        <button class="btn-action" onclick="closeModal('folderModal')">Batal</button>
+        <button class="btn-action primary" onclick="submitCreateFolder()">Buat Folder</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI SUPABASE
+    // =========================================================================
+    const SUPABASE_URL = 'https://lrhtrsfmtrkdifhvygsm.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_iCGxIj8rcIdjM8iDyjw5zw_WBHdRDbE';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let selectedLoginRole = 'admin';
+    let currentUser = null;
+    let buckets = [];
+    let activeBucket = null;
+    let currentPath = '';
+
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('liveClock').textContent =
+        now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    }, 1000);
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function addLog(text) {
+      const logEl = document.getElementById('activityLog');
+      const item = document.createElement('div');
+      item.className = 'activity-item';
+      const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      item.textContent = `[${time}] ${text}`;
+      logEl.prepend(item);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // ================= LOGIKA LOGIN & ROLE =================
+    function switchLoginRole(role) {
+      selectedLoginRole = role;
+      document.getElementById('tabAdmin').classList.toggle('active', role === 'admin');
+      document.getElementById('tabMhs').classList.toggle('active', role === 'mahasiswa');
+
+      if (role === 'admin') {
+        document.getElementById('emailLabel').textContent = 'Email / Username Admin atau Dosen';
+        document.getElementById('loginEmail').value = 'admin.cloud@unpam.ac.id';
+      } else {
+        document.getElementById('emailLabel').textContent = 'NIM / Email Mahasiswa';
+        document.getElementById('loginEmail').value = 'mahasiswa@student.unpam.ac.id';
+      }
+    }
+
+    function togglePassword() {
+      const inp = document.getElementById('loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value.trim();
+      if (!email || !pass) return;
+
+      const userObj = {
+        email: email,
+        name: selectedLoginRole === 'admin' ? 'Admin / Dosen' : 'Mahasiswa UNPAM',
+        role: selectedLoginRole
+      };
+
+      if (document.getElementById('rememberMe').checked) {
+        localStorage.setItem('unpam_cloud_user', JSON.stringify(userObj));
+      }
+      enterDashboard(userObj);
+    }
+
+    function enterDashboard(user) {
+      currentUser = user;
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+
+      document.getElementById('userDisplayName').textContent = user.email.split('@')[0];
+      const badge = document.getElementById('userRoleBadge');
+      badge.textContent = user.role === 'admin' ? 'ADMIN / DOSEN' : 'MAHASISWA';
+      badge.className = 'role-badge' + (user.role === 'mahasiswa' ? ' mhs' : '');
+
+      const isMhs = user.role === 'mahasiswa';
+      document.getElementById('btnCreateBucket').disabled = isMhs;
+      document.getElementById('btnDeleteBucket').disabled = isMhs;
+
+      addLog(`Login sebagai ${badge.textContent}`);
+      loadBuckets();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('unpam_cloud_user');
+      currentUser = null;
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebarDrawer').classList.toggle('open');
+    }
+
+    // ================= RENDER DYNAMIC 3D SERVER CLUSTER =================
+    function renderDynamicCluster() {
+      const svg = document.getElementById('dynamicClusterSvg');
+      if (!svg) return;
+
+      const count = buckets.length;
+      document.getElementById('clusterInfoText').textContent =
+        `${count} Node Bucket Aktif • Klik rak server untuk berpindah bucket`;
+
+      const leftCount = Math.ceil(count / 2);
+      const items = [];
+      buckets.forEach((b, idx) => {
+        if (idx === leftCount) items.push({ type: 'hub' });
+        items.push({ type: 'bucket', name: b.name });
+      });
+      if (count === 0 || leftCount >= count) {
+        items.push({ type: 'hub' });
+      }
+
+      const totalSlots = items.length;
+      const slotSpacing = 122;
+      const svgWidth = Math.max(840, totalSlots * slotSpacing + 80);
+      svg.setAttribute('viewBox', `0 0 ${svgWidth} 185`);
+
+      const totalRowWidth = (totalSlots - 1) * slotSpacing;
+      const startX = (svgWidth - totalRowWidth) / 2;
+      const endX = startX + totalRowWidth;
+
+      let html = `
+        <defs>
+          <linearGradient id="srvActive" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#34d399" />
+            <stop offset="100%" stop-color="#059669" />
+          </linearGradient>
+          <linearGradient id="srvIdle" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#28374d" />
+            <stop offset="100%" stop-color="#131c2b" />
+          </linearGradient>
+          <linearGradient id="srvHub" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#0284c7" />
+          </linearGradient>
+        </defs>
+      `;
+
+      if (totalSlots > 1) {
+        html += `
+          <line x1="${startX}" y1="88" x2="${endX}" y2="88" stroke="#10b981" stroke-width="2" stroke-dasharray="5 5" opacity="0.55" />
+          <line x1="${startX}" y1="92" x2="${endX}" y2="92" stroke="#38bdf8" stroke-width="1" opacity="0.35" />
+        `;
+      }
+
+      items.forEach((item, idx) => {
+        const cx = startX + idx * slotSpacing;
+
+        if (item.type === 'hub') {
+          const x = cx - 54;
+          html += `
+            <g transform="translate(${x}, 20)">
+              <polygon points="54,17 108,43 54,69 0,43" fill="#082f49" stroke="#7dd3fc" />
+              <polygon points="0,43 54,69 54,100 0,74" fill="#0c4a6e" />
+              <polygon points="108,43 54,69 54,100 108,74" fill="#075985" />
+              <polygon points="54,0 108,26 54,52 0,26" fill="url(#srvHub)" stroke="#bae6fd" stroke-width="1.5" />
+              <polygon points="0,26 54,52 54,75 0,49" fill="#0284c7" />
+              <polygon points="108,26 54,52 54,75 108,49" fill="#0369a1" />
+              <circle cx="19" cy="46" r="2.4" fill="#ecfdf5" />
+              <circle cx="28" cy="51" r="2.4" fill="#34d399" />
+              <text x="54" y="124" fill="#38bdf8" font-size="11" font-weight="800" text-anchor="middle">Supabase Core Hub</text>
+            </g>
+          `;
+        } else {
+          const x = cx - 46;
+          const isActive = item.name === activeBucket;
+          const topFill = isActive ? 'url(#srvActive)' : 'url(#srvIdle)';
+          const leftSide = isActive ? '#047857' : '#0f172a';
+          const rightSide = isActive ? '#065f46' : '#1e293b';
+          const strokeCol = isActive ? '#a7f3d0' : '#38bdf8';
+          const labelCol = isActive ? '#34d399' : '#cbd5e1';
+          const labelWeight = isActive ? '800' : '600';
+          const shortLabel = item.name.length > 18 ? item.name.slice(0, 16) + '..' : item.name;
+
+          html += `
+            <g class="server-node-svg" onclick="selectBucket('${item.name}')" transform="translate(${x}, 32)">
+              <polygon points="46,15 92,37 46,59 0,37" fill="#09111e" stroke="${strokeCol}" stroke-opacity="0.45" />
+              <polygon points="0,37 46,59 46,85 0,63" fill="#060b14" />
+              <polygon points="92,37 46,59 46,85 92,63" fill="#0e1726" />
+              <polygon points="46,0 92,22 46,44 0,22" fill="${topFill}" stroke="${strokeCol}" stroke-width="1.3" />
+              <polygon points="0,22 46,44 46,63 0,41" fill="${leftSide}" />
+              <polygon points="92,22 46,44 46,63 92,41" fill="${rightSide}" />
+              <circle cx="16" cy="39" r="2.1" fill="${isActive ? '#a7f3d0' : '#38bdf8'}" />
+              <circle cx="24" cy="43" r="2.1" fill="#34d399" />
+              <text x="46" y="112" fill="${labelCol}" font-size="10.5" font-weight="${labelWeight}" text-anchor="middle">${shortLabel}</text>
+            </g>
+          `;
+        }
+      });
+
+      svg.innerHTML = html;
+    }
+
+    // ================= LOGIKA SUPABASE STORAGE =================
+    async function getBucketStats(bucketName, prefix = '') {
+      let count = 0;
+      let size = 0;
+      let docSize = 0;
+      let imgSize = 0;
+
+      const { data, error } = await db.storage.from(bucketName).list(prefix, { limit: 100 });
+      if (error || !data) return { count, size, docSize, imgSize };
+
+      for (const item of data) {
+        if (item.name === '.emptyFolderPlaceholder') continue;
+        const fullPath = prefix ? `${prefix}/${item.name}` : item.name;
+        if (!item.id) {
+          const sub = await getBucketStats(bucketName, fullPath);
+          count += sub.count;
+          size += sub.size;
+          docSize += sub.docSize;
+          imgSize += sub.imgSize;
+        } else {
+          const fSize = (item.metadata && item.metadata.size) ? item.metadata.size : 0;
+          count += 1;
+          size += fSize;
+          const ext = item.name.split('.').pop().toLowerCase();
+          if (['jpg', 'jpeg', 'png'].includes(ext)) {
+            imgSize += fSize;
+          } else {
+            docSize += fSize;
+          }
+        }
+      }
+      return { count, size, docSize, imgSize };
+    }
+
+    async function loadBuckets(selectName = null) {
+      const { data, error } = await db.storage.listBuckets();
+      if (error) {
+        showToast('Gagal terhubung ke Supabase: ' + error.message);
+        return;
+      }
+
+      buckets = data || [];
+      const sideList = document.getElementById('sidebarBucketList');
+      const topPills = document.getElementById('topBucketPills');
+      sideList.innerHTML = '';
+      topPills.innerHTML = '';
+
+      let totalAllBytes = 0;
+
+      for (const b of buckets) {
+        const stats = await getBucketStats(b.name);
+        totalAllBytes += stats.size;
+
+        const item = document.createElement('div');
+        item.className = 'bucket-nav-item' + (activeBucket === b.name ? ' active' : '');
+        item.innerHTML = `<span>${b.name}</span><span class="count-tag">${stats.count}</span>`;
+        item.onclick = () => {
+          selectBucket(b.name);
+          document.getElementById('sidebarDrawer').classList.remove('open');
+        };
+        sideList.appendChild(item);
+
+        const pill = document.createElement('button');
+        pill.className = 'top-pill' + (activeBucket === b.name ? ' active' : '');
+        pill.textContent = b.name;
+        pill.onclick = () => selectBucket(b.name);
+        topPills.appendChild(pill);
+      }
+
+      document.getElementById('totalUsageText').textContent = `${formatBytes(totalAllBytes)} di ${buckets.length} bucket`;
+
+      if (selectName) {
+        await selectBucket(selectName);
+      } else if (!activeBucket && buckets.length > 0) {
+        await selectBucket(buckets[0].name);
+      } else if (buckets.length === 0) {
+        activeBucket = null;
+        renderDynamicCluster();
+        document.getElementById('activeBucketTitle').textContent = 'Belum ada bucket';
+        document.getElementById('dropTargetText').textContent = '-';
+        document.getElementById('folderGrid').innerHTML = '';
+        document.getElementById('fileListContainer').innerHTML =
+          '<div class="empty-msg">Klik "+ Buat bucket" di sebelah kiri untuk membuat 5 bucket wajib UAS.</div>';
+      } else {
+        renderDynamicCluster();
+      }
+    }
+
+    async function selectBucket(bucketName) {
+      activeBucket = bucketName;
+      currentPath = '';
+      document.getElementById('searchInput').value = '';
+
+      document.querySelectorAll('.bucket-nav-item').forEach(el => {
+        el.classList.toggle('active', el.firstChild.textContent === bucketName);
+      });
+      document.querySelectorAll('.top-pill').forEach(el => {
+        el.classList.toggle('active', el.textContent === bucketName);
+      });
+
+      renderDynamicCluster();
+      await loadContents();
+      await updateRightInspector();
+    }
+
+    async function updateRightInspector() {
+      if (!activeBucket) return;
+      const stats = await getBucketStats(activeBucket);
+      document.getElementById('metricBucketName').textContent = activeBucket;
+      document.getElementById('metricBucketCount').textContent = `${stats.count} File`;
+
+      document.getElementById('propName').textContent = activeBucket;
+      document.getElementById('propSize').textContent = formatBytes(stats.size);
+      document.getElementById('propFiles').textContent = stats.count;
+
+      document.getElementById('infoDocSize').textContent = formatBytes(stats.docSize);
+      document.getElementById('infoImgSize').textContent = formatBytes(stats.imgSize);
+
+      const total = stats.size || 1;
+      document.getElementById('barDoc').style.width = Math.round((stats.docSize / total) * 100) + '%';
+      document.getElementById('barImg').style.width = Math.round((stats.imgSize / total) * 100) + '%';
+    }
+
+    function renderBreadcrumb() {
+      document.getElementById('activeBucketTitle').textContent = activeBucket;
+      const targetStr = currentPath ? `${activeBucket}/${currentPath}/` : `${activeBucket}/`;
+      document.getElementById('dropTargetText').textContent = targetStr;
+
+      const bc = document.getElementById('breadcrumbBar');
+      let html = `Buckets › <span onclick="navigateTo('')">${activeBucket}</span>`;
+      if (currentPath) {
+        let acc = '';
+        currentPath.split('/').forEach(part => {
+          acc = acc ? `${acc}/${part}` : part;
+          const dest = acc;
+          html += ` › <span onclick="navigateTo('${dest}')">${part}</span>`;
+        });
+      }
+      bc.innerHTML = html;
+    }
+
+    function navigateTo(path) {
+      currentPath = path;
+      document.getElementById('searchInput').value = '';
+      loadContents();
+    }
+
+    async function loadContents() {
+      if (!activeBucket) return;
+      renderBreadcrumb();
+
+      const { data, error } = await db.storage.from(activeBucket).list(currentPath, {
+        limit: 100,
+        sortBy: { column: 'name', order: 'asc' }
+      });
+
+      if (error) {
+        showToast('Gagal memuat isi: ' + error.message);
+        return;
+      }
+
+      const items = (data || []).filter(i => i.name !== '.emptyFolderPlaceholder');
+      const folders = items.filter(i => !i.id);
+      const files = items.filter(i => i.id);
+
+      renderFolders(folders);
+      renderFiles(files, false);
+    }
+
+    function renderFolders(folders) {
+      const grid = document.getElementById('folderGrid');
+      grid.innerHTML = '';
+      folders.forEach(f => {
+        const nextPath = f.fullPath || (currentPath ? `${currentPath}/${f.name}` : f.name);
+        const card = document.createElement('div');
+        card.className = 'folder-card';
+        card.innerHTML = `
+          <div class="folder-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <div class="folder-info">
+            <h4>${f.name}</h4>
+            <span>${f.fullPath ? f.fullPath : 'Folder Penyimpanan'}</span>
+          </div>
+        `;
+        card.onclick = () => navigateTo(nextPath);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderFiles(files, isSearch) {
+      const container = document.getElementById('fileListContainer');
+      document.getElementById('filesHeaderTitle').textContent = isSearch
+        ? `Hasil Pencarian File (${files.length} ditemukan)`
+        : `Daftar Dokumen & File (${files.length})`;
+
+      if (!files || files.length === 0) {
+        container.innerHTML = `<div class="empty-msg">${
+          isSearch ? 'Tidak ada file yang cocok dengan kata kunci (cek kartu folder di atas jika mencari folder).' : 'Folder ini kosong. Unggah file atau buat folder baru.'
+        }</div>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      files.forEach(file => {
+        const fullPath = file.fullPath || (currentPath ? `${currentPath}/${file.name}` : file.name);
+        const ext = (file.name.split('.').pop() || 'file').toLowerCase();
+        const fileSize = (file.metadata && file.metadata.size) ? file.metadata.size : 0;
+
+        const row = document.createElement('div');
+        row.className = 'file-row';
+        row.innerHTML = `
+          <div class="file-left" onclick="openFile('${fullPath}')">
+            <span class="ext-badge ${ext}">${ext}</span>
+            <span>${isSearch ? fullPath : file.name}</span>
+          </div>
+          <div class="file-actions">
+            <span class="file-size-mono">${formatBytes(fileSize)}</span>
+            <button class="text-btn" onclick="openFile('${fullPath}')">Buka / Unduh</button>
+            <button class="text-btn del" onclick="deleteFile('${fullPath}')">Hapus</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // ================= MODALS & CRUD ACTIONS =================
+    function setModalInput(id, val) {
+      document.getElementById(id).value = val;
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openBucketModal() {
+      document.getElementById('bucketNameInput').value = '';
+      document.getElementById('bucketModal').classList.add('open');
+    }
+
+    async function submitCreateBucket() {
+      const raw = document.getElementById('bucketNameInput').value.trim().toLowerCase();
+      if (!raw) return;
+      const name = raw.replace(/[^a-z0-9-_]/g, '-');
+
+      const { error } = await db.storage.createBucket(name, { public: true });
+      if (error) {
+        showToast('Gagal membuat bucket: ' + error.message);
+        return;
+      }
+
+      closeModal('bucketModal');
+      showToast(`Bucket "${name}" berhasil dibuat!`);
+      addLog(`Membuat bucket ${name}`);
+      await loadBuckets(name);
+    }
+
+    function openFolderModal() {
+      if (!activeBucket) return showToast('Pilih bucket terlebih dahulu.');
+      document.getElementById('folderNameInput').value = '';
+
+      const map = {
+        'bucket-akademik': ['Data_Mahasiswa', 'Data_Nilai', 'Kartu_Rencana_Studi', 'Transkrip_Nilai'],
+        'bucket-dosen': ['Data_Dosen', 'RPS', 'Materi_Pengajaran'],
+        'bucket-materi': ['Modul_Praktikum', 'Slide_Perkuliahan', 'Referensi_Jurnal'],
+        'bucket-administrasi': ['Surat_Tugas', 'SK_Akademik', 'Berita_Acara'],
+        'bucket-arsip': ['Arsip_Skripsi', 'Arsip_Nilai', 'Arsip_Wisuda']
+      };
+      const suggestions = map[activeBucket] || ['Dokumen_Umum', 'Arsip_2026'];
+      const wrap = document.getElementById('folderSuggestions');
+      wrap.innerHTML = suggestions
+        .map(s => `<span class="q-chip" onclick="setModalInput('folderNameInput','${s}')">${s}</span>`)
+        .join('');
+
+      document.getElementById('folderModal').classList.add('open');
+    }
+
+    async function submitCreateFolder() {
+      const raw = document.getElementById('folderNameInput').value.trim();
+      if (!raw) return;
+      const folderName = raw.replace(/[\/\\]/g, '_');
+      const placeholder = currentPath
+        ? `${currentPath}/${folderName}/.emptyFolderPlaceholder`
+        : `${folderName}/.emptyFolderPlaceholder`;
+
+      const { error } = await db.storage.from(activeBucket).upload(placeholder, new Blob(['']), { upsert: true });
+      if (error) {
+        showToast('Gagal membuat folder: ' + error.message);
+        return;
+      }
+
+      closeModal('folderModal');
+      showToast(`Folder "${folderName}" berhasil dibuat!`);
+      addLog(`Membuat folder ${folderName}`);
+      await loadContents();
+    }
+
+    async function uploadFiles(fileList) {
+      if (!activeBucket) return showToast('Pilih bucket terlebih dahulu.');
+      const allowed = ['pdf', 'docx', 'xlsx', 'jpg', 'jpeg'];
+      let okCount = 0;
+
+      for (const file of fileList) {
+        const ext = file.name.split('.').pop().toLowerCase();
+        if (!allowed.includes(ext)) {
+          showToast(`Format .${ext} ditolak (wajib PDF, DOCX, XLSX, atau JPG).`);
+          continue;
+        }
+        const targetPath = currentPath ? `${currentPath}/${file.name}` : file.name;
+        const { error } = await db.storage.from(activeBucket).upload(targetPath, file, { upsert: true });
+        if (error) {
+          showToast(`Gagal upload ${file.name}: ${error.message}`);
+        } else {
+          okCount++;
+        }
+      }
+
+      if (okCount > 0) {
+        showToast(`${okCount} file berhasil diunggah ke Supabase!`);
+        addLog(`Mengunggah ${okCount} file ke ${activeBucket}`);
+        await loadContents();
+        await loadBuckets(activeBucket);
+      }
+    }
+
+    function handleFileInput(e) {
+      if (e.target.files.length > 0) {
+        uploadFiles(e.target.files);
+        e.target.value = '';
+      }
+    }
+
+    const dropzone = document.getElementById('dropzone');
+    dropzone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('dragover');
+    });
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) {
+        uploadFiles(e.dataTransfer.files);
+      }
+    });
+
+    // ================= REVISI PENCARIAN FOLDER & FILE =================
+    async function getAllObjects(bucketName, prefix = '') {
+      let files = [];
+      let folders = [];
+      const { data } = await db.storage.from(bucketName).list(prefix, { limit: 100 });
+      if (!data) return { files, folders };
+
+      for (const item of data) {
+        if (item.name === '.emptyFolderPlaceholder') continue;
+        const fullPath = prefix ? `${prefix}/${item.name}` : item.name;
+        if (!item.id) {
+          folders.push({ name: item.name, fullPath: fullPath });
+          const sub = await getAllObjects(bucketName, fullPath);
+          files = files.concat(sub.files);
+          folders = folders.concat(sub.folders);
+        } else {
+          files.push({ ...item, fullPath: fullPath });
+        }
+      }
+      return { files, folders };
+    }
+
+    async function handleSearch() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      if (!activeBucket) return;
+      if (!q) {
+        loadContents();
+        return;
+      }
+
+      const { files, folders } = await getAllObjects(activeBucket);
+      const matchedFolders = folders.filter(f => f.name.toLowerCase().includes(q));
+      const matchedFiles = files.filter(f => f.name.toLowerCase().includes(q));
+
+      renderFolders(matchedFolders);
+      renderFiles(matchedFiles, true);
+    }
+
+    function openFile(fullPath) {
+      const { data } = db.storage.from(activeBucket).getPublicUrl(fullPath);
+      if (data && data.publicUrl) {
+        window.open(data.publicUrl, '_blank');
+      }
+    }
+
+    async function deleteFile(fullPath) {
+      if (!confirm(`Hapus file "${fullPath}"?`)) return;
+      const { error } = await db.storage.from(activeBucket).remove([fullPath]);
+      if (error) return showToast('Gagal menghapus: ' + error.message);
+
+      showToast('File berhasil dihapus.');
+      addLog(`Menghapus file ${fullPath}`);
+      await loadContents();
+      await loadBuckets(activeBucket);
+    }
+
+    async function confirmDeleteBucket() {
+      if (!activeBucket) return;
+      if (!confirm(`Yakin ingin menghapus bucket "${activeBucket}" beserta seluruh folder dan file di dalamnya?`)) return;
+
+      async function collectRawPaths(prefix = '') {
+        let paths = [];
+        const { data } = await db.storage.from(activeBucket).list(prefix, { limit: 100 });
+        if (!data) return paths;
+        for (const item of data) {
+          const full = prefix ? `${prefix}/${item.name}` : item.name;
+          if (!item.id) {
+            const sub = await collectRawPaths(full);
+            paths = paths.concat(sub);
+          } else {
+            paths.push(full);
+          }
+        }
+        return paths;
+      }
+
+      const allPaths = await collectRawPaths();
+      if (allPaths.length > 0) {
+        await db.storage.from(activeBucket).remove(allPaths);
+      }
+
+      const { error } = await db.storage.deleteBucket(activeBucket);
+      if (error) return showToast('Gagal menghapus bucket: ' + error.message);
+
+      showToast(`Bucket "${activeBucket}" berhasil dihapus.`);
+      addLog(`Menghapus bucket ${activeBucket}`);
+      activeBucket = null;
+      currentPath = '';
+      await loadBuckets();
+    }
+
+    const savedSession = localStorage.getItem('unpam_cloud_user');
+    if (savedSession) {
+      enterDashboard(JSON.parse(savedSession));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FCE7F3;
+    color: #4A154B;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Silky blush-rose & orchid surface utilities (no stark white) */
+.silk-card {
+  background: linear-gradient(145deg, rgba(255, 240, 247, 0.94) 0%, rgba(252, 231, 243, 0.90) 52%, rgba(243, 232, 255, 0.90) 100%);
+  border: 1px solid rgba(244, 114, 182, 0.34);
+  box-shadow: 0 12px 34px rgba(219, 39, 119, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.silk-card-soft {
+  background: linear-gradient(135deg, rgba(253, 232, 243, 0.92) 0%, rgba(245, 224, 255, 0.88) 100%);
+  border: 1px solid rgba(244, 114, 182, 0.28);
+}
+
+.silk-input {
+  background: rgba(255, 235, 245, 0.85);
+  border: 1.5px solid rgba(244, 114, 182, 0.42);
+  color: #4A154B;
+}
+
+.silk-input:focus {
+  background: rgba(255, 242, 248, 0.98);
+  border-color: #EC4899;
+  box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.22);
+}
+
+/* Custom rose-pink scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FCE7F3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #F472B6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #DB2777;
+}
